@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quantidade</title>
+  <style>
+    /* ===== Reset básico ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color: #e9e9f6; }
+
+    /* ===== Fundo roxo com neon (degradê animado) ===== */
+    .bg {
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(1200px 800px at 20% 20%, rgba(122, 0, 255, .35), transparent 60%),
+                  radial-gradient(1000px 700px at 80% 30%, rgba(0, 194, 255, .35), transparent 60%),
+                  radial-gradient(900px 700px at 50% 80%, rgba(255, 0, 92, .30), transparent 60%),
+                  linear-gradient(135deg, #2b0245, #1a0030 40%, #22004d 70%, #2b0245);
+      filter: saturate(1.2) contrast(1.05);
+      animation: floatGlow 18s ease-in-out infinite alternate;
+    }
+    @keyframes floatGlow {
+      0% { filter: hue-rotate(0deg) saturate(1.1); }
+      100% { filter: hue-rotate(20deg) saturate(1.25); }
+    }
+
+    /* ===== Container central (glassmorphism) ===== */
+    .wrap {
+      min-height: 100%;
+      display: grid; place-items: center; padding: 32px;
+    }
+    .card {
+      width: 100%; max-width: 720px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06);
+      padding: 28px;
+    }
+
+    /* ===== Título ===== */
+    .title {
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 18px 0;
+      text-shadow: 0 0 14px rgba(153, 0, 255, .75);
+    }
+    .title .dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #a855f7 35%, #7c3aed 60%, rgba(124,58,237,0) 70%);
+      box-shadow: 0 0 20px #a855f7, 0 0 40px #00c2ff, 0 0 60px #ff005c;
+    }
+
+    /* ===== Lista de itens ===== */
+    .items { display: grid; gap: 16px; margin: 18px 0 10px; }
+    .item {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;
+      background: rgba(18, 0, 34, 0.45);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 18px; padding: 16px;
+      box-shadow: inset 0 0 18px rgba(124, 58, 237, 0.12);
+    }
+    .label { font-weight: 700; font-size: 1.05rem; }
+    .controls { display: flex; align-items: center; gap: 10px; }
+
+    /* ===== Botões + / - ===== */
+    .btn {
+      --pad: 10px; --rad: 12px;
+      appearance: none; border: 0; border-radius: var(--rad);
+      padding: var(--pad) 14px; font-weight: 800; font-size: 1rem; cursor: pointer; color: #0a0014;
+      background: linear-gradient(180deg, #fdfdfd, #d7d7ff);
+      box-shadow: 0 6px 20px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.35) inset;
+      transition: transform .06s ease, filter .2s ease;
+      user-select: none;
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+
+    .btn-ghost {
+      background: transparent; color: #f0e9ff; border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: inset 0 0 20px rgba(124,58,237,.15), 0 0 0 1px rgba(255,255,255,.06);
+    }
+
+    .qty {
+      min-width: 40px; text-align: center; font-variant-numeric: tabular-nums;
+      font-weight: 900; font-size: 1.15rem; padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    /* ===== Rodapé / ações ===== */
+    .footer {
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin-top: 18px;
+    }
+    .totals { opacity: .95; font-weight: 700; font-size: 1rem; }
+
+    .cta {
+      position: relative; border: none; cursor: pointer; font-weight: 900; letter-spacing: .3px;
+      padding: 14px 18px; border-radius: 16px; font-size: 1.05rem; color: #0a0014;
+      background: linear-gradient(180deg, #00f0ff, #00c2ff 60%, #82fff7);
+      box-shadow: 0 10px 28px rgba(0, 194, 255, .5), 0 0 0 1px rgba(255,255,255,.6) inset;
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .cta::after{
+      content: ""; position: absolute; inset: -3px; border-radius: 18px; pointer-events: none;
+      background: radial-gradient(100px 40px at 30% 10%, rgba(255,255,255,.7), transparent 60%),
+                  radial-gradient(140px 60px at 70% 120%, rgba(255,0,92,.45), transparent 70%);
+      filter: blur(14px) saturate(1.2); opacity: .6;
+    }
+    .cta:active { transform: translateY(1px) scale(0.99); }
+
+    /* ===== Responsivo ===== */
+    @media (max-width: 520px){
+      .item { grid-template-columns: 1fr; }
+      .footer { grid-template-columns: 1fr; }
+      .cta { width: 100%; }
+    }
+
+    /* ===== Tooltip simples ===== */
+    .hint { font-size: .85rem; opacity: .8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="card" role="region" aria-labelledby="titulo">
+      <h1 id="titulo" class="title"><span class="dot"></span>Quantidade</h1>
+      <p class="hint">Selecione as quantidades usando os botões. Ao final, toque em <strong>Enviar no WhatsApp</strong>.</p>
+
+      <div class="items" id="items">
+        <div class="item" data-key="pao-agua">
+          <div class="label">Pão D'Agua</div>
+          <div class="controls">
+            <button class="btn btn-ghost" data-action="dec" aria-label="Diminuir Pão D'Agua">−</button>
+            <div class="qty" aria-live="polite" aria-atomic="true">0</div>
+            <button class="btn" data-action="inc" aria-label="Aumentar Pão D'Agua">＋</button>
+          </div>
+        </div>
+        <div class="item" data-key="pao-doce">
+          <div class="label">Pão Doçe</div>
+          <div class="controls">
+            <button class="btn btn-ghost" data-action="dec" aria-label="Diminuir Pão Doçe">−</button>
+            <div class="qty" aria-live="polite" aria-atomic="true">0</div>
+            <button class="btn" data-action="inc" aria-label="Aumentar Pão Doçe">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="totals">Total selecionado: <span id="total">0</span></div>
+        <button id="sendBtn" class="cta">Enviar no WhatsApp</button>
+      </div>
+
+      <!-- <p class="hint">Dica: se quiser enviar direto para um número específico, edite a variável <code>WHATS_NUMBER</code> no script abaixo.</p> -->
+    </div>
+  </div>
+
+  <script>
+    // Se quiser enviar direto para um número específico (formato internacional, só dígitos),
+    // por exemplo: Brasil (55) + DDD (48) + número => "5548XXXXXXXXX". Caso vazio, abrirá o WhatsApp para escolher contato.
+    const WHATS_NUMBER = ""; // ex.: "5548999999999"
+
+    const itemsEl = document.getElementById('items');
+    const totalEl = document.getElementById('total');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const state = {
+      "Pão D'Agua": 0,
+      "Pão Doçe": 0
+    };
+
+    function updateUI(){
+      // Atualiza quantidades visuais
+      [...itemsEl.querySelectorAll('.item')].forEach(item => {
+        const label = item.querySelector('.label').textContent.trim();
+        const qtyEl = item.querySelector('.qty');
+        qtyEl.textContent = state[label] || 0;
+      });
+      // Total
+      const total = Object.values(state).reduce((a,b) => a + b, 0);
+      totalEl.textContent = total;
+    }
+
+    // Delegação de eventos para +/−
+    itemsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const action = btn.getAttribute('data-action');
+      const itemEl = btn.closest('.item');
+      const label = itemEl.querySelector('.label').textContent.trim();
+      if(!(label in state)) return;
+
+      if(action === 'inc') state[label]++;
+      if(action === 'dec') state[label] = Math.max(0, state[label] - 1);
+      updateUI();
+    });
+
+    // Monta a mensagem e abre o WhatsApp
+    function buildMessage(){
+      const lines = [
+        '*Quantidade*',
+        `• Pão D'Agua: ${state["Pão D'Agua"]}`,
+        `• Pão Doçe: ${state["Pão Doçe"]}`,
+      ];
+      return lines.join('\n');
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const total = Object.values(state).reduce((a,b) => a + b, 0);
+      if(total === 0){
+        // Feedback simples
+        sendBtn.style.filter = 'grayscale(0.4) brightness(0.8)';
+        setTimeout(()=> sendBtn.style.filter = '', 250);
+        alert('Selecione pelo menos 1 unidade antes de enviar.');
+        return;
+      }
+      const msg = encodeURIComponent(buildMessage());
+      const base = 'https://wa.me/';
+      const url = WHATS_NUMBER ? `${base}${WHATS_NUMBER}?text=${msg}` : `${base}?text=${msg}`;
+      window.open(url, '_blank');
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
